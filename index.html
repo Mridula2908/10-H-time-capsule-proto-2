@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class Capsule</title>
+  <style>
+    :root {
+      --bg: #0b1730;
+      --panel: #132342;
+      --panel-light: #1b3054;
+      --text: #f3f6ff;
+      --muted: #aab9d5;
+      --accent: #8cb8ff;
+      --accent-strong: #5e96f5;
+      --line: rgba(210, 225, 255, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 0%, #1a3157 0%, transparent 42%),
+        radial-gradient(ellipse at 100% 100%, #14294b 0%, transparent 38%),
+        var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(940px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 90px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      margin-bottom: 48px;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 750;
+      letter-spacing: 0.04em;
+    }
+
+    .status {
+      color: #c3d7ff;
+      background: rgba(140, 184, 255, 0.11);
+      border: 1px solid rgba(140, 184, 255, 0.24);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 0.84rem;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      line-height: 1.65;
+      margin: 0;
+    }
+
+    .screen { animation: slideIn 380ms cubic-bezier(.2,.8,.2,1) both; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .choice-grid, .category-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 32px;
+    }
+
+    .category-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card, .option {
+      color: var(--text);
+      text-align: left;
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(27,48,84,.95), rgba(17,34,64,.95));
+      border-radius: 22px;
+      cursor: pointer;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .card {
+      min-height: 180px;
+      padding: 24px;
+    }
+
+    .card:hover, .option:hover {
+      transform: translateY(-4px);
+      border-color: rgba(140, 184, 255, 0.6);
+      background: linear-gradient(145deg, #203b67, #172d52);
+    }
+
+    .card-icon {
+      display: block;
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    .card strong, .option strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-bottom: 7px;
+    }
+
+    .card small, .option small {
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .back {
+      color: var(--text);
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-bottom: 26px;
+    }
+
+    .back:hover { background: rgba(255,255,255,.1); }
+
+    .section-heading {
+      margin: 0 0 8px;
+      font-size: clamp(1.7rem, 4vw, 2.4rem);
+    }
+
+    .option {
+      width: 100%;
+      padding: 20px;
+      margin: 10px 0;
+    }
+
+    .media-options {
+      width: min(440px, 100%);
+      margin: 28px auto 0;
+    }
+
+    .media-option {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 104px;
+    }
+
+    .media-icon {
+      display: grid;
+      place-items: center;
+      flex: 0 0 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(140,184,255,.13);
+      font-size: 1.5rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .placeholder {
+      min-height: 150px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(135deg, #20385f, #15294b);
+      color: var(--muted);
+    }
+
+    .placeholder .emoji { font-size: 2rem; }
+
+    .sticker-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .sticker {
+      min-height: 120px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(27,48,84,.8);
+    }
+
+    .sticker .emoji { font-size: 2rem; display: block; margin-bottom: 10px; }
+    .sticker p { margin: 0; overflow-wrap: anywhere; }
+
+    .floating-add {
+      position: fixed;
+      right: max(24px, calc((100vw - 940px) / 2));
+      bottom: 26px;
+      width: 62px;
+      height: 62px;
+      border: 0;
+      border-radius: 50%;
+      color: #102143;
+      background: var(--accent);
+      box-shadow: 0 10px 32px rgba(0,0,0,.32);
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform 180ms ease, background 180ms ease;
+    }
+
+    .floating-add:hover {
+      background: #b1d0ff;
+      transform: scale(1.08);
+    }
+
+    .floating-add::after {
+      content: "Add yours now!";
+      position: absolute;
+      right: 72px;
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      white-space: nowrap;
+      color: var(--text);
+      background: #203657;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: .88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+    }
+
+    .floating-add:hover::after,
+    .floating-add:focus-visible::after {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgba(3, 10, 23, .72);
+    }
+
+    .modal[hidden] { display: none; }
+
+    .dialog {
+      width: min(430px, 100%);
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #142646;
+      box-shadow: 0 20px 70px rgba(0,0,0,.4);
+    }
+
+    .dialog h2 { margin: 0 0 8px; }
+    .dialog p { color: var(--muted); line-height: 1.5; }
+
+    .dialog input, .dialog textarea {
+      width: 100%;
+      margin: 7px 0 14px;
+      padding: 12px;
+      color: var(--text);
+      background: #0d1c36;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font: inherit;
+    }
+
+    .dialog textarea { min-height: 92px; resize: vertical; }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .dialog-actions button {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      cursor: pointer;
+    }
+
+    .dialog-actions .save {
+      color: #102143;
+      background: var(--accent);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      transform: translate(-50%, 12px);
+      opacity: 0;
+      pointer-events: none;
+      color: var(--text);
+      background: #203657;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 16px;
+      transition: 180ms ease;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 700px) {
+      .category-grid { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .topbar { margin-bottom: 34px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <div class="topbar">
+      <div class="brand">✦ CLASS CAPSULE</div>
+      <div class="status">● Shared space is open</div>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <button id="addButton" class="floating-add" aria-label="Add yours now!" hidden>＋</button>
+
+  <div id="modal" class="modal" hidden>
+    <form id="addForm" class="dialog">
+      <h2>Add a sticker or meme</h2>
+      <p>Your contribution will be visible to everyone in the shared class space.</p>
+      <label>
+        Caption
+        <textarea id="caption" maxlength="160" placeholder="Add a caption..." required></textarea>
+      </label>
+      <label>
+        Emoji
+        <input id="emoji" maxlength="4" value="✨" aria-label="Choose an emoji" />
+      </label>
+      <div class="dialog-actions">
+        <button type="button" id="cancelAdd">Cancel</button>
+        <button class="save" type="submit">Add it</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const view = document.querySelector("#view");
+    const addButton = document.querySelector("#addButton");
+    const modal = document.querySelector("#modal");
+    const toast = document.querySelector("#toast");
+
+    let screen = "home";
+    let selectedCategory = "";
+    let selectedStickerGroup = "";
+    const stickers = { students: [], teachers: [] };
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function backButton() {
+      return '<button class="back" onclick="goBack()">← Back</button>';
+    }
+
+    function render() {
+      addButton.hidden = screen !== "stickers";
+
+      if (screen === "home") {
+        view.innerHTML = `
+          <section class="screen">
+            <h1>Your class, kept in one place.</h1>
+            <p class="subtitle">Choose a space to explore the memories and moments your class has collected.</p>
+            <div class="choice-grid">
+              <button class="card" onclick="openShared()">
+                <span class="card-icon">🌌</span>
+                <strong>Our Shared Class Space</strong>
+                <small>Everyone can explore it while the capsule is open.</small>
+              </button>
+              <button class="card" onclick="showToast('My Capsule is coming next!')">
+                <span class="card-icon">💌</span>
+                <strong>My Capsule</strong>
+                <small>A piece of your story, revealed in the future—on opening day.</small>
+              </button>
+            </div>
+          </section>`;
+      }
+
+      if (screen === "categories") {
+        view.innerHTML = `
+          <section class="screen">
+            ${backButton()}
+            <h1 class="section-heading">Our Shared Class Space</h1>
+            <p class="subtitle">Explore the moments everyone can see while the capsule is open.</p>
+            <div class="category-grid">
+              <button class="card" onclick="openCategory('Field Trip')">
+                <span class="card-icon">🚌</span>
+                <strong>Field Trip</strong>
+                <small>Photos and videos from the day.</small>
+              </button>
+              <button class="card" onclick="openCategory('Ethnic Day')">
+                <span class="card-icon">🎉</span>
+                <strong>Ethnic Day</strong>
+                <small>Photos and videos from the celebration.</small>
+              </button>
+              <button class="card" onclick="openStickerGroups()">
+                <span class="card-icon">😄</span>
+                <strong>Stickers &amp; Memes</strong>
+                <small>Student stickers and teacher stickers.</small>
+              </button>
+            </div>
+          </section>`;
+      }
+
+      if (screen === "media") {
+        view.innerHTML = `
+          <section class="screen">
+            ${backButton()}
+            <h1 class="section-heading">${escapeHtml(selectedCategory)}</h1>
+            <p class="subtitle">Choose what you’d like to explore.</p>
+            <div class="media-options">
+              <button class="option media-option" onclick="openGallery('Photos')">
+                <span class="media-icon">📷</span>
+                <span><strong>Photos</strong><small>Snapshots from the day</small></span>
+              </button>
+              <button class="option media-option" onclick="openGallery('Videos')">
+                <span class="media-icon">🎬</span>
+                <span><strong>Videos</strong><small>Moments in motion</small></span>
+              </button>
+            </div>
+          </section>`;
+      }
+
+      if (screen === "gallery") {
+        view.innerHTML = `
+          <section class="screen">
+            ${backButton()}
+            <h1 class="section-heading">${escapeHtml(selectedCategory)} · ${escapeHtml(window.selectedMedia)}</h1>
+            <p class="subtitle">This gallery is for everyone to view. Only you can add photos and videos.</p>
+            <div class="gallery">
+              <div class="placeholder"><span class="emoji">${window.selectedMedia === "Photos" ? "📸" : "🎞️"}</span><span>Your ${window.selectedMedia.toLowerCase()} will appear here.</span></div>
+              <div class="placeholder"><span class="emoji">✨</span><span>Ready for a new memory.</span></div>
+            </div>
+          </section>`;
+      }
+
+      if (screen === "stickerGroups") {
+        view.innerHTML = `
+          <section class="screen">
+            ${backButton()}
+            <h1 class="section-heading">Stickers &amp; Memes</h1>
+            <p class="subtitle">Pick a collection to explore—or add your own.</p>
+            <div class="media-options">
+              <button class="option media-option" onclick="openStickers('students')">
+                <span class="media-icon">🧑‍🎓</span>
+                <span><strong>Student Stickers</strong><small>Stickers and memes of students</small></span>
+              </button>
+              <button class="option media-option" onclick="openStickers('teachers')">
+                <span class="media-icon">🧑‍🏫</span>
+                <span><strong>Teacher Stickers</strong><small>Stickers and memes of teachers</small></span>
+              </button>
+            </div>
+          </section>`;
+      }
+
+      if (screen === "stickers") {
+        const list = stickers[selectedStickerGroup];
+        const label = selectedStickerGroup === "students" ? "Student Stickers" : "Teacher Stickers";
+        view.innerHTML = `
+          <section class="screen">
+            ${backButton()}
+            <h1 class="section-heading">${label}</h1>
+            <p class="subtitle">Everyone can add to this collection. Contributions are visible to the class.</p>
+            <div class="sticker-list">
+              ${list.length ? list.map(item => `
+                <article class="sticker">
+                  <span class="emoji">${escapeHtml(item.emoji || "✨")}</span>
+                  <p>${escapeHtml(item.caption)}</p>
+                </article>`).join("") : `
+                <article class="placeholder">
+                  <span class="emoji">✨</span>
+                  <span>No stickers yet. Be the first to add one!</span>
+                </article>`}
+            </div>
+          </section>`;
+      }
+    }
+
+    function openShared() { screen = "categories"; render(); }
+    function openCategory(category) { selectedCategory = category; screen = "media"; render(); }
+    function openGallery(media) { window.selectedMedia = media; screen = "gallery"; render(); }
+    function openStickerGroups() { screen = "stickerGroups"; render(); }
+    function openStickers(group) { selectedStickerGroup = group; screen = "stickers"; render(); }
+
+    function goBack() {
+      if (screen === "categories") screen = "home";
+      else if (screen === "media" || screen === "stickerGroups") screen = "categories";
+      else if (screen === "gallery") screen = "media";
+      else if (screen === "stickers") screen = "stickerGroups";
+      render();
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#039;"
+      })[char]);
+    }
+
+    addButton.addEventListener("click", () => {
+      document.querySelector("#addForm").reset();
+      document.querySelector("#emoji").value = "✨";
+      modal.hidden = false;
+      document.querySelector("#caption").focus();
+    });
+
+    document.querySelector("#cancelAdd").addEventListener("click", () => {
+      modal.hidden = true;
+    });
+
+    modal.addEventListener("click", event => {
+      if (event.target === modal) modal.hidden = true;
+    });
+
+    document.querySelector("#addForm").addEventListener("submit", event => {
+      event.preventDefault();
+      stickers[selectedStickerGroup].unshift({
+        caption: document.querySelector("#caption").value.trim(),
+        emoji: document.querySelector("#emoji").value.trim() || "✨"
+      });
+      modal.hidden = true;
+      render();
+      showToast("Added to the shared collection!");
+    });
+
+    render();
+  </script>
+</body>
+</html>
